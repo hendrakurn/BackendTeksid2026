@@ -1,0 +1,11 @@
+[install]
+# Reduce install time by not copying package.json files for every package
+exact = false
+
+[run]
+# Specify the runtime environment
+root = "."
+
+[test]
+# Test configuration
+timeout = 5000

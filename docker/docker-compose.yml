@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: teknisiade_backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://teknisiade_user:teknisiade_password@postgres:5432/teknisiade_db
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=teknisiade_secret_key_2026
+      - PORT=3000
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - teknisiade_network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: teknisiade_postgres
+    environment:
+      - POSTGRES_USER=teknisiade_user
+      - POSTGRES_PASSWORD=teknisiade_password
+      - POSTGRES_DB=teknisiade_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - teknisiade_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teknisiade_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: teknisiade_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - teknisiade_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  teknisiade_network:
+    driver: bridge
